@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Adventure Story</title>
+
+<style>
+body {
+    margin: 0;
+    background: #000;
+    color: #fff;
+    font-family: Arial, sans-serif;
+}
+
+#game {
+    max-width: 850px;
+    margin: auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.scene-img {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    border-radius: 14px;
+    margin: 20px 0;
+}
+
+#text {
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.choice-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 10px;
+    background: #00ffc8;
+    color: #000;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.choice-btn:hover {
+    background: #00ddb3;
+}
+
+#writingSection {
+    display: none;
+    margin-top: 30px;
+    background: #111;
+    padding: 20px;
+    border-radius: 14px;
+}
+
+textarea, input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background: #000;
+    color: #fff;
+    border: 1px solid #333;
+    border-radius: 8px;
+}
+
+.submit-btn {
+    margin-top: 15px;
+    background: #ffd700;
+    color: #000;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+    <h1>Forest of Secrets 🌲</h1>
+
+    <img id="sceneImage" class="scene-img" src="">
+    <div id="text"></div>
+    <div id="choices"></div>
+
+    <div id="writingSection">
+        <h2>✍ Write Your Own Ending</h2>
+        <p>Submit your custom ending. You will receive your illustrated version via email reply.</p>
+
+        <input type="text" id="studentName" placeholder="Your Full Name">
+        <input type="email" id="studentEmail" placeholder="Your Email Address">
+        <textarea id="customEnding" placeholder="Write your ending here..."></textarea>
+
+        <button class="choice-btn submit-btn" onclick="submitEnding()">
+            Submit Ending
+        </button>
+    </div>
+</div>
+
+<script>
+
+// STORY DATA
+const story = {
+
+    start: {
+        image: "https://images.unsplash.com/photo-1501785888041-af3ef285b470",
+        text: "You discover a glowing stone deep inside a mysterious forest.",
+        choices: [
+            { text: "Take the stone home.", next: "takeStone" },
+            { text: "Leave it behind.", next: "leaveStone" }
+        ]
+    },
+
+    takeStone: {
+        image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+        text: "That night, the stone begins whispering secrets in your room.",
+        choices: [
+            { text: "Listen carefully.", next: "ending1" },
+            { text: "Throw it away.", next: "ending2" }
+        ]
+    },
+
+    leaveStone: {
+        image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e",
+        text: "The forest grows silent. You feel something watching you.",
+        choices: [
+            { text: "Turn around.", next: "ending3" },
+            { text: "Run home.", next: "ending4" }
+        ]
+    },
+
+    ending1: {
+        image: "https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d",
+        text: "The stone reveals a hidden treasure buried beneath the ancient tree.",
+        end: true
+    },
+
+    ending2: {
+        image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e",
+        text: "The stone shatters, and the magic disappears forever.",
+        end: true
+    },
+
+    ending3: {
+        image: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429",
+        text: "A shadowy figure nods at you — you passed the test.",
+        end: true
+    },
+
+    ending4: {
+        image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e",
+        text: "You escape safely, but the mystery remains unsolved.",
+        end: true
+    }
+};
+
+const imageElement = document.getElementById("sceneImage");
+const textElement = document.getElementById("text");
+const choicesElement = document.getElementById("choices");
+const writingSection = document.getElementById("writingSection");
+
+function startGame() {
+    showScene("start");
+}
+
+function showScene(sceneKey) {
+    const scene = story[sceneKey];
+
+    imageElement.src = scene.image;
+    textElement.textContent = scene.text;
+    choicesElement.innerHTML = "";
+
+    if (scene.end) {
+        writingSection.style.display = "block";
+        return;
+    }
+
+    writingSection.style.display = "none";
+
+    scene.choices.forEach(choice => {
+        const button = document.createElement("button");
+        button.textContent = choice.text;
+        button.classList.add("choice-btn");
+        button.onclick = () => showScene(choice.next);
+        choicesElement.appendChild(button);
+    });
+}
+
+function submitEnding() {
+    const name = document.getElementById("studentName").value.trim();
+    const email = document.getElementById("studentEmail").value.trim();
+    const ending = document.getElementById("customEnding").value.trim();
+
+    if (!name || !email || !ending) {
+        alert("Please complete all fields.");
+        return;
+    }
+
+    const teacherEmail = "your@email.com"; // REPLACE THIS
+
+    const subject = encodeURIComponent("Student Custom Ending Submission");
+    const body = encodeURIComponent(
+        "Student Name: " + name + "\\n" +
+        "Student Email: " + email + "\\n\\n" +
+        "Custom Ending:\\n" + ending
+    );
+
+    window.location.href =
+        "mailto:" + teacherEmail +
+        "?subject=" + subject +
+        "&body=" + body;
+}
+
+startGame();
+
+</script>
+
+</body>
+</html>
